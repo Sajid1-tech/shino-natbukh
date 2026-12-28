@@ -69,7 +69,7 @@ if(S.tab==0){
 }else if(S.tab==1){
  h=`<h2>خطة الأسبوع</h2>`+S.plan.map((i,d)=>`<div class="row"><div><small>${D[d]}</small><b>${M[i][0]}</b></div><button onclick="swap(${d})">بدّل</button></div>`).join("")+`<div class="total">الكلفة التقريبية: ${fmt(S.plan.reduce((a,i)=>a+cost(i),0))}</div><button onclick="S.plan=mix().slice(0,7);S.done={};draw()">خطة جديدة</button>`;
 }else if(S.tab==2){
- h=`<h2>قائمة التسوق</h2>`+list().map(([k,v])=>`<div class="row"><label><input type="checkbox" ${S.done[k]==v?"checked":""} onchange="this.checked?S.done['${k}']=${v}:delete S.done['${k}'];save()"><span>${k}: ${v}</span></label></div>`).join("")+`<p><button onclick="copy(this)">انسخ القائمة</button></p><textarea id="out" hidden rows="10" style="width:100%"></textarea>`;
+ h=`<h2>قائمة التسوق</h2>`+list().map(([k,v])=>`<div class="row"><label><input type="checkbox" ${S.done[k]==v?"checked":""} onchange="this.checked?S.done['${k}']=${v}:delete S.done['${k}'];save()"><span>${k}: ${v}</span></label></div>`).join("")+`<p><button class="on" onclick="share()">أرسل بالواتساب</button> <button onclick="copy(this)">انسخ القائمة</button></p><textarea id="out" hidden rows="10" style="width:100%"></textarea>`;
 }else{
  h=`<h2>عائلتنا</h2><label>عدد الأفراد<input class="f" type="number" min="1" max="30" value="${S.people}" onchange="S.people=Math.min(30,Math.max(1,+this.value||5));draw()"></label><h2>أضف أكلة من بيتكم</h2><input class="f" id="n" placeholder="اسم الأكلة"><input class="f" id="c" type="number" placeholder="الكلفة لخمسة أشخاص (دينار)"><textarea class="f" id="g" rows="4" placeholder="كل مكوّن بسطر: الاسم = الكمية&#10;بصل = 2"></textarea><button onclick="add()">أضف الأكلة</button><p id="msg"></p>`+S.mine.map(m=>`<div class="row"><b>${m[0]}</b></div>`).join("");
 }
@@ -80,7 +80,9 @@ v("g").split("\n").forEach(l=>{const[k,q]=l.split("=");if(k&&clean(k))g[clean(k)
 if(!name||!Object.keys(g).length){document.getElementById("msg").textContent="اكتب اسم الأكلة ومكوّناً واحداً على الأقل.";return}
 const m=[name,"من بيتنا",+v("c")||0,g];S.mine.push(m);M.push(m);draw()}
 function swap(d){const f=mix().filter(i=>!S.plan.includes(i));S.plan[d]=f[0];draw()}
-function copy(b){const t="قائمة التسوق:\n"+list().filter(([k,v])=>S.done[k]!=v).map(([k,v])=>"- "+k+": "+v).join("\n");
+const text=()=>"قائمة التسوق:\n"+list().filter(([k,v])=>S.done[k]!=v).map(([k,v])=>"- "+k+": "+v).join("\n");
+function share(){window.open("https://wa.me/?text="+encodeURIComponent(text()),"_blank")}
+function copy(b){const t=text();
 const fail=()=>{const o=document.getElementById("out");o.hidden=false;o.value=t;o.select();b.textContent="انسخ النص من المربع"};
 try{navigator.clipboard.writeText(t).then(()=>b.textContent="تم النسخ",fail)}catch(e){fail()}}
 draw();
